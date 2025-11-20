@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="en" class="light"> <!-- Default to light mode, toggle removes/adds 'dark' class -->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSS Module 2 | Interactive Learning Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class', // Enable manual toggling
+            theme: {
+                extend: {
+                    colors: {
+                        // Night Owl Theme Colors
+                        night: {
+                            bg: '#011627',      // Main Background
+                            card: '#0b253a',    // Panel/Card Background (slightly lighter)
+                            border: '#1d3b53',  // Borders
+                            text: '#d6deeb',    // Main Text
+                            muted: '#637777',   // Muted Text
+                            accent: '#82aaff',  // Primary Blue
+                            success: '#addb67', // Green
+                            warning: '#ecc48d', // Yellow/Gold
+                            error: '#ef5350',   // Red
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        /* Dark mode scrollbar */
+        .dark ::-webkit-scrollbar-thumb { background: #1d3b53; }
+        .dark ::-webkit-scrollbar-thumb:hover { background: #82aaff; }
+
+        /* Animation for the content switching */
+        .fade-in { animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Code syntax highlighting mock - Adaptive */
+        .code-tag { color: #e06c75; }
+        .code-prop { color: #d19a66; } /* Orange/Gold in dark mode usually */
+        .code-val { color: #98c379; }
+        
+        /* Range Slider Customization for Dark Mode */
+        input[type=range] { accent-color: #4f46e5; }
+        .dark input[type=range] { accent-color: #82aaff; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-night-bg dark:text-night-text h-screen flex flex-col overflow-hidden transition-colors duration-300">
+
+    <!-- Navbar -->
+    <header class="bg-white dark:bg-night-bg border-b border-slate-200 dark:border-night-border h-16 flex items-center px-4 sm:px-6 shadow-sm shrink-0 z-30 relative transition-colors duration-300">
+        
+        <!-- Mobile Menu Toggle -->
+        <button onclick="toggleMobileMenu()" class="md:hidden mr-4 text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-night-accent focus:outline-none">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+        </button>
+
+        <div class="flex items-center gap-3">
+            <div class="w-8 h-8 bg-indigo-600 dark:bg-night-accent rounded-lg flex items-center justify-center text-white dark:text-night-bg font-bold shadow-sm">CSS</div>
+            <h1 class="text-lg font-semibold text-slate-800 dark:text-white hidden sm:block">Module 2</h1>
+        </div>
+
+        <div class="ml-auto flex items-center gap-4 text-sm text-slate-500 dark:text-slate-400">
+            
+            <!-- Dark Mode Toggle -->
+            <button onclick="toggleDarkMode()" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-night-card transition-colors" title="Toggle Dark Mode">
+                <!-- Sun Icon (show in dark mode) -->
+                <svg id="icon-sun" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 hidden dark:block text-yellow-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                </svg>
+                <!-- Moon Icon (show in light mode) -->
+                <svg id="icon-moon" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 block dark:hidden text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                </svg>
+            </button>
+
+            <div class="hidden sm:flex items-center gap-2">
+                <span>Progress</span>
+                <div class="w-24 h-2 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="h-full bg-indigo-600 dark:bg-night-accent transition-all duration-300 w-0"></div>
+                </div>
+                <span id="progress-text" class="font-medium text-indigo-600 dark:text-night-accent">0%</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Layout -->
+    <div class="flex-1 flex overflow-hidden relative">
+        
+        <!-- Mobile Menu Overlay -->
+        <div id="mobile-menu-overlay" onclick="toggleMobileMenu()" class="fixed inset-0 bg-black/50 z-40 hidden md:hidden transition-opacity"></div>
+        
+        <!-- Sidebar Navigation (Desktop & Mobile Drawer) -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-64 bg-white dark:bg-night-bg border-r border-slate-200 dark:border-night-border transform -translate-x-full md:relative md:translate-x-0 transition-transform duration-300 flex flex-col h-full shadow-xl md:shadow-none">
+            <div class="p-4 flex justify-between items-center md:hidden border-b border-slate-100 dark:border-night-border">
+                <h2 class="font-bold text-slate-800 dark:text-white">Menu</h2>
+                <button onclick="toggleMobileMenu()" class="text-slate-500 dark:text-slate-400 hover:text-red-500">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
+            </div>
+            <div class="p-4 overflow-y-auto flex-1">
+                <h2 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">Course Outline</h2>
+                <nav id="sidebar-nav" class="space-y-1">
+                    <!-- Generated via JS -->
+                </nav>
+            </div>
+            
+            <!-- Source Material Link (Moved to Sidebar Bottom) -->
+            <div class="p-4 border-t border-slate-200 dark:border-night-border">
+                 <a href="https://drive.google.com/drive/u/1/folders/1HVbgoMJYUjQt2aEr_Q2ef2Q-KV_iGsT_" target="_blank" class="flex items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-night-accent transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
+                    Source Material
+                </a>
+            </div>
+        </aside>
+
+        <!-- Content Area -->
+        <main id="main-content" class="flex-1 overflow-y-auto p-4 lg:p-12 scroll-smooth relative bg-slate-50 dark:bg-night-bg transition-colors duration-300">
+            <!-- Dynamic Content Injected Here -->
+        </main>
+
+    </div>
+
+    <!-- Navigation Footer -->
+    <footer class="bg-white dark:bg-night-bg border-t border-slate-200 dark:border-night-border h-16 flex items-center justify-between px-4 sm:px-6 shrink-0 z-10 transition-colors duration-300">
+        <button id="prev-btn" onclick="navigate(-1)" class="flex items-center gap-2 text-slate-500 hover:text-indigo-600 dark:text-slate-400 dark:hover:text-night-accent disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-medium text-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
+            <span class="hidden sm:inline">Previous</span>
+        </button>
+        
+        <span id="current-slide-indicator" class="text-xs font-medium text-slate-400 uppercase tracking-wider hidden sm:block">Introduction</span>
+
+        <button id="next-btn" onclick="navigate(1)" class="flex items-center gap-2 bg-indigo-600 dark:bg-night-accent text-white dark:text-night-bg px-4 py-2 rounded-md hover:bg-indigo-700 dark:hover:bg-[#6b9aef] transition-colors shadow-sm font-medium text-sm shadow-indigo-100 dark:shadow-none">
+            <span class="hidden sm:inline">Next Lesson</span>
+            <span class="sm:hidden">Next</span>
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+        </button>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- UI State Management ---
+        function toggleDarkMode() {
+            document.documentElement.classList.toggle('dark');
+            // Optional: Save preference
+            // localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+        }
+
+        function toggleMobileMenu() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('mobile-menu-overlay');
+            
+            if (sidebar.classList.contains('-translate-x-full')) {
+                sidebar.classList.remove('-translate-x-full');
+                overlay.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                overlay.classList.add('hidden');
+            }
+        }
+
+        // Close mobile menu when clicking a link
+        function handleNavClick(index) {
+            loadModule(index);
+            // If on mobile, close drawer
+            if (window.innerWidth < 768) { // Tailwind 'md' breakpoint
+                toggleMobileMenu();
+            }
+        }
+
+        // --- Course Content Data ---
+        const modules = [
+            {
+                id: "basics",
+                title: "CSS Basics",
+                content: `
+                    <div class="max-w-3xl mx-auto fade-in">
+                        <span class="inline-block px-3 py-1 rounded-full bg-indigo-100 dark:bg-indigo-900 text-indigo-700 dark:text-indigo-200 text-xs font-bold mb-4">Topic 1</span>
+                        <h1 class="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white mb-6">Introduction to CSS Basics</h1>
+                        
+                        <div class="prose prose-slate dark:prose-invert max-w-none">
+                            <p class="text-lg text-slate-600 dark:text-slate-300 leading-relaxed mb-6">
+                                <strong>CSS (Cascading Style Sheets)</strong> is responsible for the presentation and design of web pages. It controls text color, fonts, spacing, columns, backgrounds, and allows for layout control across multiple pages simultaneously.
+                            </p>
+
+                            <h3 class="text-xl font-bold text-slate-800 dark:text-slate-100 mb-4">Core Components of a Rule</h3>
+                            <div class="grid gap-4 mb-8">
+                                <div class="bg-white dark:bg-night-card p-4 rounded-lg border border-slate-200 dark:border-night-border shadow-sm">
+                                    <strong class="text-indigo-600 dark:text-night-accent">1. Selectors</strong>
+                                    <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Determine <em>which</em> HTML tags the style rules apply to (e.g., <code>h1</code>, <code>table</code>, <code>.classname</code>).</p>
+                                </div>
+                                <div class="bg-white dark:bg-night-card p-4 rounded-lg border border-slate-200 dark:border-night-border shadow-sm">
+                                    <strong class="text-indigo-600 dark:text-night-accent">2. Properties</strong>
+                                    <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Attributes of HTML tags converted to CSS (e.g., Simple: <code>color</code>, Complex: <code>border</code>).</p>
+                                </div>
+                                <div class="bg-white dark:bg-night-card p-4 rounded-lg border border-slate-200 dark:border-night-border shadow-sm">
+                                    <strong class="text-indigo-600 dark:text-night-accent">3. Values</strong>
+                                    <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Assigned to properties to dictate display (e.g., <code>red</code>, <code>#F1F1F1</code>, <code>12px</code>).</p>
+                                </div>
+                            </div>
+
+                            <h3 class="text-xl font-bold text-slate-800 dark:text-slate-100 mb-4">CSS Syntax</h3>
+                            <div class="bg-slate-900 dark:bg-[#01121e] rounded-xl p-6 text-slate-300 font-mono text-sm shadow-lg border border-slate-800 dark:border-night-border">
+                                <div class="mb-2 text-xs text-slate-500">// General Syntax: selector { property: value }</div>
+                                <p><span class="code-tag">p</span> {</p>
+                                <p class="pl-4"><span class="code-prop">color</span>: <span class="code-val">blue</span>;</p>
+                                <p class="pl-4"><span class="code-prop">text-align</span>: <span class="code-val">center</span>;</p>
+                                <p>}</p>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: "types",
+                title: "Types of CSS",
+                content: `
+                    <div class="max-w-4xl mx-auto fade-in">
+                        <h1 class="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white mb-6">Three Types of CSS</h1>
+                        
+                        <div class="grid lg:grid-cols-3 gap-6">
+                            <!-- Inline -->
+                            <div class="bg-white dark:bg-night-card p-6 rounded-xl border border-slate-200 dark:border-night-border shadow-sm flex flex-col">
+                                <div class="mb-4 bg-orange-50 dark:bg-orange-900/30 w-10 h-10 rounded-lg flex items-center justify-center text-orange-600 dark:text-orange-400 font-bold">1</div>
+                                <h3 class="text-lg font-bold mb-2 dark:text-white">Inline CSS</h3>
+                                <p class="text-sm text-slate-600 dark:text-slate-400 mb-4 flex-1">Applied directly to an HTML element using the <code>style</code> attribute. Highest priority.</p>
+                                <div class="bg-slate-100 dark:bg-[#01121e] p-3 rounded text-xs font-mono overflow-x-auto border-l-4 border-orange-400 dark:border-orange-500 dark:text-slate-300">
+                                    &lt;p style="color:red;"&gt;Text&lt;/p&gt;
+                                </div>
+                            </div>
+
+                            <!-- Internal -->
+                            <div class="bg-white dark:bg-night-card p-6 rounded-xl border border-slate-200 dark:border-night-border shadow-sm flex flex-col">
+                                <div class="mb-4 bg-blue-50 dark:bg-blue-900/30 w-10 h-10 rounded-lg flex items-center justify-center text-blue-600 dark:text-blue-400 font-bold">2</div>
+                                <h3 class="text-lg font-bold mb-2 dark:text-white">Internal CSS</h3>
+                                <p class="text-sm text-slate-600 dark:text-slate-400 mb-4 flex-1">Defined within the <code>&lt;style&gt;</code> tag inside the <code>&lt;head&gt;</code>. Best for single-page styling.</p>
+                                <div class="bg-slate-100 dark:bg-[#01121e] p-3 rounded text-xs font-mono overflow-x-auto border-l-4 border-blue-400 dark:border-blue-500 dark:text-slate-300">
+                                    &lt;style&gt;<br>
+                                    &nbsp;&nbsp;body { background: #333; }<br>
+                                    &lt;/style&gt;
+                                </div>
+                            </div>
+
+                            <!-- External -->
+                            <div class="bg-white dark:bg-night-card p-6 rounded-xl border border-slate-200 dark:border-night-border shadow-sm flex flex-col ring-2 ring-indigo-500 ring-offset-2 dark:ring-offset-night-bg">
+                                <div class="mb-4 bg-indigo-50 dark:bg-indigo-900/30 w-10 h-10 rounded-lg flex items-center justify-center text-indigo-600 dark:text-indigo-400 font-bold">3</div>
+                                <h3 class="text-lg font-bold mb-2 dark:text-white">External CSS</h3>
+                                <p class="text-sm text-slate-600 dark:text-slate-400 mb-4 flex-1">Linked via <code>&lt;link&gt;</code> to a separate <code>.css</code> file. Best for maintenance.</p>
+                                <div class="bg-slate-100 dark:bg-[#01121e] p-3 rounded text-xs font-mono overflow-x-auto border-l-4 border-indigo-400 dark:border-indigo-500 dark:text-slate-300">
+                                    &lt;link rel="stylesheet" href="style.css"&gt;
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: "boxmodel",
+                title: "CSS Box Model",
+                render: () => {
+                    setTimeout(initBoxModelDemo, 0);
+                    return `
+                    <div class="max-w-4xl mx-auto fade-in">
+                        <h1 class="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white mb-2">The Box Model</h1>
+                        <p class="text-slate-600 dark:text-slate-300 mb-6">Every HTML element is essentially a box. Understanding how dimensions are calculated is crucial.</p>
+
+                        <div class="grid lg:grid-cols-12 gap-8 items-start">
+                            <!-- Definitions -->
+                            <div class="lg:col-span-4 space-y-4">
+                                <div class="bg-blue-50 dark:bg-blue-900/20 p-3 rounded border-l-4 border-blue-500 dark:border-blue-400">
+                                    <h4 class="font-bold text-blue-700 dark:text-blue-300 text-sm">Content</h4>
+                                    <p class="text-xs text-slate-600 dark:text-slate-400">The main content (text, images, video). Styled with height/width.</p>
+                                </div>
+                                <div class="bg-green-50 dark:bg-green-900/20 p-3 rounded border-l-4 border-green-500 dark:border-green-400">
+                                    <h4 class="font-bold text-green-700 dark:text-green-300 text-sm">Padding</h4>
+                                    <p class="text-xs text-slate-600 dark:text-slate-400">Space between content and border. Increases box size.</p>
+                                </div>
+                                <div class="bg-yellow-50 dark:bg-yellow-900/20 p-3 rounded border-l-4 border-yellow-500 dark:border-yellow-400">
+                                    <h4 class="font-bold text-yellow-700 dark:text-yellow-300 text-sm">Border</h4>
+                                    <p class="text-xs text-slate-600 dark:text-slate-400">Surrounds padding and content.</p>
+                                </div>
+                                <div class="bg-orange-50 dark:bg-orange-900/20 p-3 rounded border-l-4 border-orange-500 dark:border-orange-400">
+                                    <h4 class="font-bold text-orange-700 dark:text-orange-300 text-sm">Margin</h4>
+                                    <p class="text-xs text-slate-600 dark:text-slate-400">Outermost layer. Separates elements from each other.</p>
+                                </div>
+                            </div>
+
+                            <!-- Visualizer -->
+                            <div class="lg:col-span-8">
+                                <div class="bg-white dark:bg-night-card p-4 rounded-xl shadow-sm border border-slate-200 dark:border-night-border mb-4">
+                                    <div class="flex flex-col sm:flex-row gap-4 text-sm">
+                                        <div class="flex-1">
+                                            <label class="block text-slate-500 dark:text-slate-400 text-xs mb-1">Padding</label>
+                                            <input type="range" min="0" max="50" value="30" id="padding-slider" class="w-full accent-green-600 dark:accent-green-400">
+                                        </div>
+                                        <div class="flex-1">
+                                            <label class="block text-slate-500 dark:text-slate-400 text-xs mb-1">Border</label>
+                                            <input type="range" min="0" max="20" value="10" id="border-slider" class="w-full accent-yellow-600 dark:accent-yellow-400">
+                                        </div>
+                                        <div class="flex-1">
+                                            <label class="block text-slate-500 dark:text-slate-400 text-xs mb-1">Margin</label>
+                                            <input type="range" min="0" max="50" value="30" id="margin-slider" class="w-full accent-orange-600 dark:accent-orange-400">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="bg-slate-100 dark:bg-[#01121e] rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 p-8 flex items-center justify-center min-h-[300px] overflow-hidden relative">
+                                    <span class="absolute top-2 left-2 text-xs font-bold text-slate-400">PARENT ELEMENT</span>
+                                    <div id="demo-margin" class="bg-orange-200/50 dark:bg-orange-500/20 border-2 border-dashed border-orange-400 dark:border-orange-500/50 relative transition-all duration-300">
+                                        <span class="absolute top-0 left-1 text-[9px] text-orange-700 dark:text-orange-300 font-bold">MARGIN</span>
+                                        <div id="demo-border" class="bg-yellow-200/50 dark:bg-yellow-500/20 border-solid border-yellow-400 dark:border-yellow-500/50 transition-all duration-300">
+                                            <div id="demo-padding" class="bg-green-200/50 dark:bg-green-500/20 relative transition-all duration-300">
+                                                <span class="absolute top-0 left-1 text-[9px] text-green-700 dark:text-green-300 font-bold z-10">PADDING</span>
+                                                <div class="bg-blue-100 dark:bg-blue-600 w-32 h-16 flex items-center justify-center text-blue-800 dark:text-white font-bold text-xs relative z-20 shadow-sm">
+                                                    CONTENT
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>`;
+                }
+            },
+            {
+                id: "position",
+                title: "Layout – Position",
+                render: () => {
+                    setTimeout(initPositionDemo, 0);
+                    return `
+                    <div class="max-w-4xl mx-auto fade-in">
+                        <h1 class="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white mb-6">Position Property</h1>
+                        
+                        <div class="grid lg:grid-cols-12 gap-8">
+                            <div class="lg:col-span-4 space-y-2">
+                                <button onclick="updatePos('static')" class="pos-btn w-full text-left px-4 py-3 rounded-lg border border-slate-200 dark:border-night-border hover:bg-indigo-50 dark:hover:bg-night-card/80 transition-all text-sm font-medium bg-indigo-50 border-indigo-200 dark:bg-night-card dark:border-night-accent text-indigo-700 dark:text-night-accent" data-val="static">
+                                    <strong>Static</strong>
+                                    <span class="block text-xs opacity-70">Default. Not affected by top/left.</span>
+                                </button>
+                                <button onclick="updatePos('relative')" class="pos-btn w-full text-left px-4 py-3 rounded-lg border border-slate-200 dark:border-night-border hover:bg-indigo-50 dark:hover:bg-night-card/80 transition-all text-sm font-medium dark:text-slate-300" data-val="relative">
+                                    <strong>Relative</strong>
+                                    <span class="block text-xs opacity-70">Relative to normal position.</span>
+                                </button>
+                                <button onclick="updatePos('absolute')" class="pos-btn w-full text-left px-4 py-3 rounded-lg border border-slate-200 dark:border-night-border hover:bg-indigo-50 dark:hover:bg-night-card/80 transition-all text-sm font-medium dark:text-slate-300" data-val="absolute">
+                                    <strong>Absolute</strong>
+                                    <span class="block text-xs opacity-70">Relative to nearest positioned ancestor.</span>
+                                </button>
+                                <button onclick="updatePos('fixed')" class="pos-btn w-full text-left px-4 py-3 rounded-lg border border-slate-200 dark:border-night-border hover:bg-indigo-50 dark:hover:bg-night-card/80 transition-all text-sm font-medium dark:text-slate-300" data-val="fixed">
+                                    <strong>Fixed</strong>
+                                    <span class="block text-xs opacity-70">Relative to viewport (scrolls with you).</span>
+                                </button>
+                                <button onclick="updatePos('sticky')" class="pos-btn w-full text-left px-4 py-3 rounded-lg border border-slate-200 dark:border-night-border hover:bg-indigo-50 dark:hover:bg-night-card/80 transition-all text-sm font-medium dark:text-slate-300" data-val="sticky">
+                                    <strong>Sticky</strong>
+                                    <span class="block text-xs opacity-70">Toggles between relative and fixed.</span>
+                                </button>
+                            </div>
+
+                            <div class="lg:col-span-8 relative bg-slate-100 dark:bg-[#01121e] h-80 rounded-xl border border-slate-300 dark:border-slate-700 overflow-hidden shadow-inner group">
+                                <div class="absolute top-2 left-2 text-xs font-bold text-slate-400">PARENT (Relative)</div>
+                                <div class="p-4 h-full overflow-y-auto relative">
+                                    <div class="w-full h-12 bg-slate-200 dark:bg-slate-800 mb-2 rounded flex items-center px-2 text-slate-400 text-xs">Block 1</div>
+                                    
+                                    <!-- The Target Box -->
+                                    <div id="pos-box" class="w-32 h-24 bg-indigo-600 dark:bg-night-accent rounded shadow-lg flex flex-col items-center justify-center text-white dark:text-night-bg text-center text-xs p-2 transition-all duration-500 z-10">
+                                        <span class="font-bold text-sm">I am Static</span>
+                                        <span id="pos-details" class="opacity-80 mt-1"></span>
+                                    </div>
+                                    
+                                    <div class="w-full h-12 bg-slate-200 dark:bg-slate-800 mt-2 rounded flex items-center px-2 text-slate-400 text-xs">Block 2</div>
+                                    <div class="w-full h-12 bg-slate-200 dark:bg-slate-800 mt-2 rounded flex items-center px-2 text-slate-400 text-xs">Block 3</div>
+                                    <div class="w-full h-12 bg-slate-200 dark:bg-slate-800 mt-2 rounded flex items-center px-2 text-slate-400 text-xs">Block 4</div>
+                                    <div class="w-full h-12 bg-slate-200 dark:bg-slate-800 mt-2 rounded flex items-center px-2 text-slate-400 text-xs">Block 5 (Scroll me!)</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>`;
+                }
+            },
+            {
+                id: "display",
+                title: "Display Methods",
+                render: () => {
+                    setTimeout(initDisplayDemo, 0);
+                    return `
+                    <div class="max-w-4xl mx-auto fade-in">
+                        <h1 class="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white mb-6">Display Property</h1>
+
+                        <div class="mb-8">
+                            <div class="flex flex-wrap gap-2 mb-4">
+                                <button onclick="setDisplay('block')" class="disp-btn px-3 py-1.5 bg-slate-800 text-white rounded-md text-xs font-medium shadow-md ring-2 ring-offset-2 ring-slate-800 dark:ring-slate-600">block</button>
+                                <button onclick="setDisplay('inline')" class="disp-btn px-3 py-1.5 bg-white dark:bg-night-card text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-600 rounded-md text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800">inline</button>
+                                <button onclick="setDisplay('inline-block')" class="disp-btn px-3 py-1.5 bg-white dark:bg-night-card text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-600 rounded-md text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800">inline-block</button>
+                                <button onclick="setDisplay('flex')" class="disp-btn px-3 py-1.5 bg-white dark:bg-night-card text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-600 rounded-md text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800">flex</button>
+                                <button onclick="setDisplay('grid')" class="disp-btn px-3 py-1.5 bg-white dark:bg-night-card text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-600 rounded-md text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800">grid</button>
+                                <button onclick="setDisplay('none')" class="disp-btn px-3 py-1.5 bg-white dark:bg-night-card text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-600 rounded-md text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800">none</button>
+                            </div>
+
+                            <div class="bg-slate-100 dark:bg-[#01121e] border border-slate-300 dark:border-slate-700 rounded-xl p-6 min-h-[200px]">
+                                <div id="display-container" class="bg-white dark:bg-night-card border border-dashed border-slate-400 dark:border-slate-600 p-2 transition-all">
+                                    <div class="demo-item bg-purple-500 text-white p-4 m-1 rounded shadow-sm text-sm">Item 1</div>
+                                    <div class="demo-item bg-pink-500 text-white p-4 m-1 rounded shadow-sm text-sm">Item 2</div>
+                                    <div class="demo-item bg-indigo-500 text-white p-4 m-1 rounded shadow-sm text-sm">Item 3</div>
+                                </div>
+                            </div>
+                            <div id="display-desc" class="mt-4 text-sm text-slate-700 dark:text-slate-300 bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg border border-blue-100 dark:border-blue-900/30">
+                                <strong>display: block;</strong> Elements take up full width and start on a new line.
+                            </div>
+                        </div>
+                    </div>`;
+                }
+            },
+            {
+                id: "backgrounds",
+                title: "Backgrounds & Opacity",
+                content: `
+                    <div class="max-w-4xl mx-auto fade-in">
+                        <h1 class="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white mb-6">Background Images and Opacity</h1>
+                        
+                        <div class="grid md:grid-cols-2 gap-8">
+                            <div>
+                                <h3 class="text-lg font-bold mb-3 text-slate-800 dark:text-slate-200">Background Properties</h3>
+                                <ul class="text-sm space-y-3 text-slate-700 dark:text-slate-300">
+                                    <li class="bg-white dark:bg-night-card p-2 rounded border border-slate-200 dark:border-night-border"><code class="text-indigo-600 dark:text-night-accent font-bold">background-image</code>: url("path.jpg");</li>
+                                    <li class="bg-white dark:bg-night-card p-2 rounded border border-slate-200 dark:border-night-border"><code class="text-indigo-600 dark:text-night-accent font-bold">background-repeat</code>: no-repeat | repeat-x | repeat-y;</li>
+                                    <li class="bg-white dark:bg-night-card p-2 rounded border border-slate-200 dark:border-night-border"><code class="text-indigo-600 dark:text-night-accent font-bold">background-size</code>: cover | contain | auto;</li>
+                                    <li class="bg-white dark:bg-night-card p-2 rounded border border-slate-200 dark:border-night-border"><code class="text-indigo-600 dark:text-night-accent font-bold">background-position</code>: center | top left;</li>
+                                    <li class="bg-white dark:bg-night-card p-2 rounded border border-slate-200 dark:border-night-border"><code class="text-indigo-600 dark:text-night-accent font-bold">background-attachment</code>: scroll | fixed;</li>
+                                </ul>
+                            </div>
+                            
+                            <div>
+                                <h3 class="text-lg font-bold mb-3 text-slate-800 dark:text-slate-200">Opacity vs RGBA</h3>
+                                <div class="space-y-4">
+                                    <div class="relative h-24 rounded-lg overflow-hidden flex items-center justify-center text-white font-bold shadow-sm bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1579546929518-9e396f3cc809?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80');">
+                                        <div class="bg-black w-full h-full flex items-center justify-center" style="opacity: 0.5;">
+                                            <span class="opacity-100">Opacity: 0.5 (Affects content too!)</span>
+                                        </div>
+                                    </div>
+                                    <div class="relative h-24 rounded-lg overflow-hidden flex items-center justify-center text-white font-bold shadow-sm bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1579546929518-9e396f3cc809?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80');">
+                                        <div class="w-full h-full flex items-center justify-center" style="background-color: rgba(0,0,0,0.5);">
+                                            <span>RGBA (0,0,0,0.5) (Background only)</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: "pseudo",
+                title: "Pseudo-classes",
+                content: `
+                    <div class="max-w-4xl mx-auto fade-in">
+                        <h1 class="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white mb-6">Pseudo-classes & Elements</h1>
+                        
+                        <div class="space-y-8">
+                            <!-- Pseudo Classes -->
+                            <div class="bg-white dark:bg-night-card p-6 rounded-xl border border-slate-200 dark:border-night-border shadow-sm">
+                                <h3 class="text-xl font-bold text-indigo-600 dark:text-night-accent mb-4">Pseudo-classes (:state)</h3>
+                                <p class="text-slate-600 dark:text-slate-300 mb-4 text-sm">Targets elements in a specific state (e.g., interaction).</p>
+                                <div class="flex gap-4 items-center">
+                                    <button class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-green-500 active:bg-red-500 transition-colors font-bold">
+                                        Hover Me!
+                                    </button>
+                                    <div class="text-xs font-mono bg-slate-100 dark:bg-[#01121e] dark:text-slate-300 p-2 rounded flex-1">
+                                        button:hover { background: green; }<br>
+                                        button:active { background: red; }
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Pseudo Elements -->
+                            <div class="bg-white dark:bg-night-card p-6 rounded-xl border border-slate-200 dark:border-night-border shadow-sm">
+                                <h3 class="text-xl font-bold text-purple-600 dark:text-purple-400 mb-4">Pseudo-elements (::part)</h3>
+                                <p class="text-slate-600 dark:text-slate-300 mb-4 text-sm">Styles specific parts of an element.</p>
+                                
+                                <div class="grid md:grid-cols-2 gap-4">
+                                    <div class="bg-slate-50 dark:bg-[#01121e] p-4 rounded border border-slate-200 dark:border-slate-700">
+                                        <h4 class="font-bold text-sm mb-2 dark:text-slate-200">::first-line</h4>
+                                        <p class="first-line:uppercase first-line:font-bold first-line:text-purple-600 dark:first-line:text-purple-400 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                                            This first line is styled differently.<br>
+                                            The rest of the text remains normal. This demonstrates how we can target just the opening line of a paragraph.
+                                        </p>
+                                    </div>
+                                    <div class="bg-slate-50 dark:bg-[#01121e] p-4 rounded border border-slate-200 dark:border-slate-700">
+                                        <h4 class="font-bold text-sm mb-2 dark:text-slate-200">::before (content)</h4>
+                                        <div class="text-sm text-slate-600 dark:text-slate-400 before:content-['★_'] before:text-yellow-500 before:font-bold">
+                                            I have a star inserted before me using CSS only!
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: "styling-images",
+                title: "Styling with Pseudo",
+                content: `
+                    <div class="max-w-4xl mx-auto fade-in">
+                        <h1 class="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white mb-6">Styling Images with ::before</h1>
+                        
+                        <div class="grid md:grid-cols-2 gap-8 items-center">
+                            <div>
+                                <p class="text-slate-600 dark:text-slate-300 mb-4">The <code>::before</code> pseudo-element is often used to create overlays or decorative elements without adding extra HTML divs.</p>
+                                <div class="bg-slate-900 dark:bg-[#01121e] p-4 rounded-lg text-xs font-mono text-slate-300 border border-slate-800 dark:border-slate-700">
+                                    <span class="code-tag">.box</span> { position: relative; }<br><br>
+                                    <span class="code-tag">.box::before</span> {<br>
+                                    &nbsp;&nbsp;content: "";<br>
+                                    &nbsp;&nbsp;position: absolute;<br>
+                                    &nbsp;&nbsp;top: 0; left: 0;<br>
+                                    &nbsp;&nbsp;width: 100%; height: 100%;<br>
+                                    &nbsp;&nbsp;background: rgba(0,0,0,0.6);<br>
+                                    &nbsp;&nbsp;z-index: 1;<br>
+                                    }
+                                </div>
+                            </div>
+
+                            <div class="relative h-48 w-full rounded-xl overflow-hidden group">
+                                <!-- Image -->
+                                <img src="https://images.unsplash.com/photo-1550745165-9bc0b252726f?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" class="w-full h-full object-cover" alt="Tech">
+                                
+                                <!-- The ::before overlay simulation -->
+                                <div class="absolute inset-0 bg-indigo-900/60 flex items-center justify-center transition-opacity duration-300 group-hover:bg-indigo-900/40">
+                                    <p class="text-white font-bold text-xl z-10">Overlay Text</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: "transitions",
+                title: "CSS Transitions",
+                render: () => {
+                    return `
+                    <div class="max-w-4xl mx-auto fade-in">
+                        <h1 class="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white mb-6">CSS Transitions</h1>
+                        <p class="text-slate-600 dark:text-slate-300 mb-6">Smoothly change property values over a given duration.</p>
+
+                        <div class="grid md:grid-cols-2 gap-8">
+                            <div class="space-y-4">
+                                <h3 class="font-bold text-slate-800 dark:text-slate-100">Properties</h3>
+                                <div class="bg-white dark:bg-night-card p-3 rounded border border-slate-200 dark:border-night-border text-sm text-slate-700 dark:text-slate-300">
+                                    <code class="text-indigo-600 dark:text-night-accent font-bold">transition-property</code>: color, width, all
+                                </div>
+                                <div class="bg-white dark:bg-night-card p-3 rounded border border-slate-200 dark:border-night-border text-sm text-slate-700 dark:text-slate-300">
+                                    <code class="text-indigo-600 dark:text-night-accent font-bold">transition-duration</code>: 0.5s, 200ms
+                                </div>
+                                <div class="bg-white dark:bg-night-card p-3 rounded border border-slate-200 dark:border-night-border text-sm text-slate-700 dark:text-slate-300">
+                                    <code class="text-indigo-600 dark:text-night-accent font-bold">transition-timing-function</code>: ease, linear, ease-in
+                                </div>
+                                <div class="bg-white dark:bg-night-card p-3 rounded border border-slate-200 dark:border-night-border text-sm text-slate-700 dark:text-slate-300">
+                                    <code class="text-indigo-600 dark:text-night-accent font-bold">transition-delay</code>: 1s
+                                </div>
+                            </div>
+
+                            <div class="flex flex-col items-center justify-center bg-slate-100 dark:bg-[#01121e] rounded-xl border border-slate-200 dark:border-slate-700 p-6">
+                                <button class="px-8 py-4 bg-blue-600 text-white rounded-lg font-bold transition-all duration-700 ease-in-out hover:bg-red-500 hover:scale-110 hover:rounded-3xl hover:shadow-xl">
+                                    Hover Me (0.7s ease-in-out)
+                                </button>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-4 text-center">Hover to see background, scale, and border-radius transition smoothly.</p>
+                            </div>
+                        </div>
+                    </div>`;
+                }
+            },
+            {
+                id: "transforms",
+                title: "CSS Transforms",
+                render: () => {
+                    setTimeout(initTransformDemo, 0);
+                    return `
+                    <div class="max-w-4xl mx-auto fade-in">
+                        <h1 class="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white mb-6">CSS Transforms</h1>
+                        
+                        <div class="grid lg:grid-cols-12 gap-8">
+                            <!-- Theory Column -->
+                            <div class="lg:col-span-12 mb-4">
+                                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs text-slate-600 dark:text-slate-300">
+                                    <div class="bg-white dark:bg-night-card p-2 rounded border border-slate-200 dark:border-night-border"><strong>Translate</strong><br>Moves element</div>
+                                    <div class="bg-white dark:bg-night-card p-2 rounded border border-slate-200 dark:border-night-border"><strong>Rotate</strong><br>Rotates degrees</div>
+                                    <div class="bg-white dark:bg-night-card p-2 rounded border border-slate-200 dark:border-night-border"><strong>Scale</strong><br>Resizes element</div>
+                                    <div class="bg-white dark:bg-night-card p-2 rounded border border-slate-200 dark:border-night-border"><strong>Skew</strong><br>Tilts element</div>
+                                    <div class="bg-white dark:bg-night-card p-2 rounded border border-slate-200 dark:border-night-border"><strong>Matrix</strong><br>Combines all</div>
+                                </div>
+                            </div>
+
+                            <!-- Controls -->
+                            <div class="lg:col-span-5 space-y-6 bg-white dark:bg-night-card p-6 rounded-xl border border-slate-200 dark:border-night-border shadow-sm">
+                                <div>
+                                    <label class="flex justify-between text-sm font-bold text-slate-700 dark:text-slate-300 mb-2">
+                                        Rotate (<span id="rot-val" class="text-indigo-600 dark:text-night-accent">0</span>deg)
+                                    </label>
+                                    <input type="range" min="0" max="360" value="0" oninput="updateTransform()" id="rot-in" class="w-full accent-indigo-600 dark:accent-night-accent">
+                                </div>
+                                <div>
+                                    <label class="flex justify-between text-sm font-bold text-slate-700 dark:text-slate-300 mb-2">
+                                        Scale (<span id="scale-val" class="text-indigo-600 dark:text-night-accent">1</span>x)
+                                    </label>
+                                    <input type="range" min="0.5" max="2" step="0.1" value="1" oninput="updateTransform()" id="scale-in" class="w-full accent-indigo-600 dark:accent-night-accent">
+                                </div>
+                                <div>
+                                    <label class="flex justify-between text-sm font-bold text-slate-700 dark:text-slate-300 mb-2">
+                                        Translate X (<span id="tx-val" class="text-indigo-600 dark:text-night-accent">0</span>px)
+                                    </label>
+                                    <input type="range" min="-100" max="100" value="0" oninput="updateTransform()" id="tx-in" class="w-full accent-indigo-600 dark:accent-night-accent">
+                                </div>
+                                <div>
+                                    <label class="flex justify-between text-sm font-bold text-slate-700 dark:text-slate-300 mb-2">
+                                        Skew (<span id="skew-val" class="text-indigo-600 dark:text-night-accent">0</span>deg)
+                                    </label>
+                                    <input type="range" min="-45" max="45" value="0" oninput="updateTransform()" id="skew-in" class="w-full accent-indigo-600 dark:accent-night-accent">
+                                </div>
+                            </div>
+
+                            <!-- Playground -->
+                            <div class="lg:col-span-7 bg-slate-50 dark:bg-[#01121e] border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-xl flex items-center justify-center min-h-[300px] overflow-hidden">
+                                <div id="transform-box" class="w-24 h-24 bg-gradient-to-br from-purple-500 to-indigo-600 dark:from-purple-600 dark:to-indigo-800 rounded-lg shadow-lg flex items-center justify-center text-white font-bold text-xs transition-transform duration-100">
+                                    Transform Me
+                                </div>
+                            </div>
+                        </div>
+                    </div>`;
+                }
+            },
+            {
+                id: "nav",
+                title: "CSS Navigation",
+                content: `
+                    <div class="max-w-4xl mx-auto fade-in">
+                        <h1 class="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white mb-6">CSS Navigation</h1>
+                        
+                        <div class="grid md:grid-cols-3 gap-4 mb-8 text-sm">
+                            <div class="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg border border-blue-100 dark:border-blue-800">
+                                <strong class="text-blue-800 dark:text-blue-300 block mb-1">Horizontal</strong>
+                                <span class="text-slate-600 dark:text-slate-400">Links arranged in a row using <code>display: flex</code>.</span>
+                            </div>
+                            <div class="bg-purple-50 dark:bg-purple-900/20 p-4 rounded-lg border border-purple-100 dark:border-purple-800">
+                                <strong class="text-purple-800 dark:text-purple-300 block mb-1">Vertical</strong>
+                                <span class="text-slate-600 dark:text-slate-400">Links arranged in a column (sidebar style).</span>
+                            </div>
+                            <div class="bg-orange-50 dark:bg-orange-900/20 p-4 rounded-lg border border-orange-100 dark:border-orange-800">
+                                <strong class="text-orange-800 dark:text-orange-300 block mb-1">Dropdown</strong>
+                                <span class="text-slate-600 dark:text-slate-400">Sub-menus that appear on <code>:hover</code>.</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-white dark:bg-night-card p-8 rounded-xl border border-slate-200 dark:border-night-border shadow-lg mb-6">
+                            <h3 class="text-lg font-bold text-slate-800 dark:text-white mb-4">Example: Horizontal Flex Navbar</h3>
+                            
+                            <!-- Demo Nav -->
+                            <nav class="bg-slate-800 dark:bg-[#01121e] text-white rounded-lg overflow-hidden mb-6 border dark:border-slate-700">
+                                <ul class="flex flex-col sm:flex-row list-none p-0 m-0">
+                                    <li><a href="#" class="block py-4 px-6 hover:bg-slate-700 dark:hover:bg-slate-800 transition-colors border-b sm:border-b-0 sm:border-r border-slate-700 dark:border-slate-700">Home</a></li>
+                                    <li><a href="#" class="block py-4 px-6 hover:bg-slate-700 dark:hover:bg-slate-800 transition-colors border-b sm:border-b-0 sm:border-r border-slate-700 dark:border-slate-700">About</a></li>
+                                    <li><a href="#" class="block py-4 px-6 hover:bg-slate-700 dark:hover:bg-slate-800 transition-colors border-b sm:border-b-0 sm:border-r border-slate-700 dark:border-slate-700">Services</a></li>
+                                    <li class="sm:ml-auto"><a href="#" class="block py-4 px-6 bg-indigo-600 dark:bg-indigo-800 hover:bg-indigo-700 dark:hover:bg-indigo-900 transition-colors font-bold">Contact</a></li>
+                                </ul>
+                            </nav>
+
+                            <div class="grid md:grid-cols-2 gap-6 text-sm text-slate-600 dark:text-slate-400">
+                                <div>
+                                    <strong>Key Properties:</strong>
+                                    <ul class="list-disc pl-5 mt-2 space-y-1">
+                                        <li><code>list-style: none;</code> - Removes bullets.</li>
+                                        <li><code>display: flex;</code> - Align items horizontally.</li>
+                                        <li><code>text-decoration: none;</code> - No underlines.</li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <strong>Interactivity:</strong>
+                                    <ul class="list-disc pl-5 mt-2 space-y-1">
+                                        <li><code>:hover</code> pseudo-class for background changes.</li>
+                                        <li><code>transition</code> for smooth color updates.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="text-center bg-indigo-50 dark:bg-indigo-900/20 rounded-xl p-8 border border-indigo-100 dark:border-indigo-900/50">
+                            <h2 class="text-2xl font-bold text-indigo-900 dark:text-indigo-200 mb-2">Course Completed!</h2>
+                            <p class="text-indigo-700 dark:text-indigo-300 mb-6">You have mastered the CSS Module 2 syllabus.</p>
+                            <button onclick="location.reload()" class="bg-indigo-600 dark:bg-night-accent text-white dark:text-night-bg px-6 py-3 rounded-lg hover:bg-indigo-700 dark:hover:bg-[#6b9aef] transition-colors shadow-lg shadow-indigo-200 dark:shadow-none font-bold">
+                                Restart Course
+                            </button>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: "quiz",
+                title: "Question Bank",
+                render: () => {
+                    setTimeout(initQuizModule, 0);
+                    return `
+                    <div class="max-w-4xl mx-auto fade-in pb-20">
+                        <h1 class="text-3xl font-bold text-slate-900 dark:text-white mb-6">Module 2 Question Bank</h1>
+                        
+                        <!-- Tabs -->
+                        <div class="flex gap-2 mb-8 border-b border-slate-200 dark:border-night-border pb-1">
+                            <button onclick="switchQuizTab('mcq')" id="tab-mcq" class="px-4 py-2 text-sm font-bold border-b-2 border-indigo-600 dark:border-night-accent text-indigo-600 dark:text-night-accent transition-colors">MCQ Quiz</button>
+                            <button onclick="switchQuizTab('theory')" id="tab-theory" class="px-4 py-2 text-sm font-medium text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition-colors border-b-2 border-transparent">Theory Questions</button>
+                        </div>
+
+                        <!-- MCQ Section -->
+                        <div id="section-mcq" class="fade-in">
+                            <div class="bg-white dark:bg-night-card rounded-xl border border-slate-200 dark:border-night-border shadow-sm p-6 mb-6">
+                                <div class="flex justify-between items-center mb-6">
+                                    <h2 class="text-xl font-bold text-slate-800 dark:text-white">Interactive Quiz</h2>
+                                    <button onclick="loadRandomQuestions()" class="text-sm text-indigo-600 dark:text-night-accent font-bold hover:bg-indigo-50 dark:hover:bg-night-bg px-3 py-1 rounded transition-colors">
+                                        ⟳ Load New Questions
+                                    </button>
+                                </div>
+                                <div id="quiz-container" class="space-y-8">
+                                    <!-- Questions injected here -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Theory Section -->
+                        <div id="section-theory" class="hidden fade-in space-y-10">
+                            
+                            <!-- 5/10 Marks -->
+                            <div>
+                                <div class="flex items-center gap-3 mb-6">
+                                    <span class="px-3 py-1 bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 rounded-full text-xs font-bold">5 / 10 Marks</span>
+                                    <h2 class="text-2xl font-bold text-slate-800 dark:text-white">Short Answer Questions</h2>
+                                </div>
+                                <div id="theory-short-container" class="grid gap-4">
+                                    <!-- Injected JS -->
+                                </div>
+                            </div>
+
+                            <!-- 15 Marks -->
+                            <div>
+                                <div class="flex items-center gap-3 mb-6">
+                                    <span class="px-3 py-1 bg-purple-100 dark:bg-purple-900/40 text-purple-800 dark:text-purple-300 rounded-full text-xs font-bold">15 Marks</span>
+                                    <h2 class="text-2xl font-bold text-slate-800 dark:text-white">Detailed Questions</h2>
+                                </div>
+                                <div id="theory-long-container" class="grid gap-6">
+                                    <!-- Injected JS -->
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>`;
+                }
+            }
+        ];
+
+        // --- Quiz Data ---
+        const mcqPool = [
+            { q: "CSS stands for", options: ["Cascading Style Sheets", "Computer Styling Syntax", "Creative Style Sheets", "Common Style System"], correct: 0, explain: "CSS stands for Cascading Style Sheets. It describes how HTML elements are to be displayed on screen." },
+            { q: "Which of the following is NOT a type of CSS?", options: ["Inline", "Internal", "External", "Abstract"], correct: 3, explain: "Abstract is not a standard CSS type. The three types are Inline, Internal, and External." },
+            { q: "The default position property of HTML elements is:", options: ["relative", "static", "absolute", "fixed"], correct: 1, explain: "HTML elements are positioned static by default." },
+            { q: "In CSS, which property is used to change the text color?", options: ["text-style", "color", "font-color", "background-color"], correct: 1, explain: "The 'color' property is used to set the color of the text." },
+            { q: "Which of the following is used to link an external CSS file?", options: ["<script>", "<link>", "<style>", "<import>"], correct: 1, explain: "The <link> tag is used to link external style sheets." },
+            { q: "Why is External CSS preferred for large projects?", options: ["It has the highest priority", "It reduces code repetition", "It cannot be reused", "It loads faster than Inline CSS"], correct: 1, explain: "External CSS allows you to control the style of an entire website with just one file, reducing repetition." },
+            { q: "Which part of the CSS box model creates space outside the element’s border?", options: ["Content", "Padding", "Border", "Margin"], correct: 3, explain: "Margin is the outermost layer that creates space outside the border." },
+            { q: "A relatively positioned element moves based on:", options: ["Viewport", "Normal position", "Parent container only", "Fixed coordinate system"], correct: 1, explain: "Relative positioning moves an element relative to its normal position in the document flow." },
+            { q: "The “display: none;” property will:", options: ["Hide element but occupy space", "Remove element from layout", "Make element semi-transparent", "Show element at bottom of page"], correct: 1, explain: "display: none removes the element completely from the document layout, as if it were not there." },
+            { q: "Which pseudo-class is used when a user hovers over an element?", options: [":active", ":visited", ":hover", ":focus"], correct: 2, explain: ":hover matches when the user interacts with an element with a pointing device, but does not necessarily activate it." },
+            { q: "You want to make an image 50% transparent. Which property is correct?", options: ["visibility: 50%;", "opacity: 0.5;", "transparent: 50%;", "alpha: 0.5;"], correct: 1, explain: "The opacity property sets the opacity level for an element. 0.5 is 50%." },
+            { q: "To make a navigation bar horizontal, the best display property is:", options: ["display: block;", "display: flex;", "display: grid;", "display: inline-block"], correct: 1, explain: "Flexbox (display: flex) is the most efficient way to create a horizontal row of items." },
+            { q: "Which CSS code makes the background image fixed while scrolling?", options: ["background-attachment: fixed;", "background-attachment: scroll;", "background-position: fixed;", "background-repeat: no-scroll;"], correct: 0, explain: "background-attachment: fixed makes the background image stay in the same position relative to the viewport." },
+            { q: "To rotate a box 45 degrees, use:", options: ["transform: rotate(45deg);", "transform: scale(45);", "transform: skew(45deg);", "rotate: 45deg;"], correct: 0, explain: "transform: rotate() is the correct syntax for rotation." },
+            { q: "You want the first letter of a paragraph to be styled in red. Which selector is correct?", options: ["p:first-letter { color: red; }", "p:first { color: red; }", "p:letter { color: red; }", "p::before { color: red; }"], correct: 0, explain: "::first-letter (or :first-letter) selects the first letter of the first line of a block." },
+            { q: "Which positioning method makes an element stay fixed in viewport?", options: ["relative", "absolute", "fixed", "sticky"], correct: 2, explain: "Fixed positioning is relative to the viewport, which means it stays in the same place even if the page is scrolled." },
+            { q: "Which display method gives more control for 2D layouts with rows and columns?", options: ["flex", "grid", "block", "inline"], correct: 1, explain: "CSS Grid Layout is designed for two-dimensional layout - rows and columns at the same time." },
+            { q: "Inline CSS is:", options: ["More reusable than external CSS", "Harder to maintain", "Best for large projects", "Stored in separate file"], correct: 1, explain: "Inline CSS mixes content with presentation, making it very hard to maintain on larger sites." },
+            { q: "The difference between opacity and RGBA transparency is:", options: ["Opacity affects only background", "Opacity affects entire element", "RGBA cannot control text color", "RGBA cannot apply transparency"], correct: 1, explain: "Opacity affects the entire element and its children. RGBA only affects the specific property (like background-color) it is applied to." },
+            { q: "Which pseudo-element is used to insert content before an element?", options: [":hover", "::before", "::after", ":first-line"], correct: 1, explain: "::before creates a pseudo-element that is the first child of the selected element." },
+            { q: "Which method of adding CSS provides the highest priority?", options: ["Inline", "Internal", "External", "Browser default"], correct: 0, explain: "Inline styles have the highest priority among the standard three methods (excluding !important)." },
+            { q: "For best performance and maintainability in large websites, you should use:", options: ["Inline CSS", "Internal CSS", "External CSS", "No CSS"], correct: 2, explain: "External CSS allows caching and separation of concerns, vital for large sites." },
+            { q: "Which property should be used to create smooth color transitions on hover?", options: ["transform", "animation", "transition", "filter"], correct: 2, explain: "The transition property allows you to change property values smoothly, over a given duration." },
+            { q: "Which CSS feature is more suitable for responsive design alignment?", options: ["Grid", "Flexbox", "Absolute positioning", "Inline CSS"], correct: 1, explain: "Flexbox is specifically designed for distributing space and aligning items in complex layouts." },
+            { q: "To prevent accessibility issues, it is better to use:", options: ["color contrast with opacity", "only background images", "inline style for text color", "hidden navigation"], correct: 0, explain: "Ensuring good contrast (even with opacity) is crucial for readability. The other options generally harm accessibility." },
+            { q: "Which CSS rule would you write to create a centered paragraph with blue text?", options: ["p { color: blue; text-align: center; }", "p { align: center; color: blue; }", "p { text-color: blue; align: middle; }", "p { blue; center; }"], correct: 0, explain: "color: sets text color; text-align: center centers the text horizontally." },
+            { q: "To design a button that changes background to red smoothly when hovered, use:", options: ["transition + :hover", "animation only", "static positioning", "background-repeat"], correct: 0, explain: "You define the transition on the base state and change the property on the :hover state." },
+            { q: "Which code correctly applies a flex container with equal space between items?", options: [".box { display: flex; justify-content: space-between; }", ".box { display: grid; space: equal; }", ".box { display: inline; spacing: auto; }", ".box { flex: grid; }"], correct: 0, explain: "justify-content: space-between distributes items evenly with the first item at the start and last at the end." },
+            { q: "You want to style navigation links with no underline, white text, and hover effect. Which CSS is best?", options: ["a { text-decoration: none; color: white; } a:hover { background: gray; }", "a { underline: none; text: white; }", "nav { color: white; no-line: true; }", "a { remove-underline; }"], correct: 0, explain: "text-decoration: none removes the underline. The :hover selector handles the hover state." },
+            { q: "Apply both rotation and scaling when hovering a box, use:", options: ["transform: rotate(45deg) scale(1.2);", "transform: skew(45deg, 1.2);", "rotate-scale: 45,1.2;", "transform: matrix-only;"], correct: 0, explain: "You can combine multiple transform functions in a single property separated by spaces." }
+        ];
+
+        const shortQuestions = [
+            {
+                q: "Define CSS. List the three types of CSS with examples.",
+                a: "<strong>Definition:</strong> CSS (Cascading Style Sheets) is a stylesheet language used to describe the presentation of a document written in HTML. It controls the layout, colors, fonts, and overall visual aesthetics of web pages.<br><br><strong>The Three Types of CSS are:</strong><br><ul class='list-disc pl-5 space-y-2 mt-2'><li><strong>Inline CSS:</strong> Applied directly within an HTML element using the <code>style</code> attribute.<br><em>Example:</em> <code>&lt;h1 style='color: blue;'&gt;Hello&lt;/h1&gt;</code></li><li><strong>Internal CSS:</strong> Defined within the <code>&lt;style&gt;</code> element inside the HTML <code>&lt;head&gt;</code> section.<br><em>Example:</em> <code>&lt;style&gt; p { color: red; } &lt;/style&gt;</code></li><li><strong>External CSS:</strong> Written in a separate <code>.css</code> file and linked to the HTML document using the <code>&lt;link&gt;</code> tag.<br><em>Example:</em> <code>&lt;link rel='stylesheet' href='styles.css'&gt;</code></li></ul>"
+            },
+            {
+                q: "Differentiate between Inline, Internal, and External CSS with suitable syntax.",
+                a: "<p class='mb-2'>The key differences lie in their scope, reusability, and syntax.</p><ul class='list-disc pl-5 space-y-2'><li><strong>Inline CSS:</strong><br><em>Scope:</em> Single element only.<br><em>Syntax:</em> <code>&lt;tag style='property:value;'&gt;</code><br><em>Pros/Cons:</em> High priority but very poor maintainability.</li><li><strong>Internal CSS:</strong><br><em>Scope:</em> Single HTML page.<br><em>Syntax:</em> <code>&lt;style&gt; selector { property:value; } &lt;/style&gt;</code><br><em>Pros/Cons:</em> Good for single-page sites, but hard to reuse across multiple pages.</li><li><strong>External CSS:</strong><br><em>Scope:</em> Entire website (multiple pages).<br><em>Syntax:</em> <code>&lt;link rel='stylesheet' href='style.css'&gt;</code><br><em>Pros/Cons:</em> Best for larger projects, allows caching, separates content from design.</li></ul>"
+            },
+            {
+                q: "Write CSS code to change the background color of a webpage to black and the text color of all headings to red.",
+                a: "<p class='mb-2'>To achieve this, we target the <code>body</code> element for the background and the heading tags (<code>h1</code> through <code>h6</code>) for the text color.</p><pre class='bg-slate-900 dark:bg-[#01121e] text-slate-300 p-3 rounded text-xs font-mono border border-slate-800 dark:border-slate-700'>/* Sets the entire page background to black */\nbody {\n    background-color: black;\n}\n\n/* Sets all heading levels to red text */\nh1, h2, h3, h4, h5, h6 {\n    color: red;\n}</pre>"
+            },
+            {
+                q: "Explain the difference between padding and margin in the CSS box model with an example.",
+                a: "<p class='mb-2'><strong>Padding</strong> is the space <em>inside</em> the border, between the content and the border. It increases the clickable area of an element and takes on the element's background color.</p><p class='mb-2'><strong>Margin</strong> is the space <em>outside</em> the border, separating the element from its neighbors. It is transparent and does not affect the element's dimensions directly but affects its position.</p><div class='bg-indigo-50 dark:bg-indigo-900/30 p-2 rounded text-xs border border-indigo-100 dark:border-indigo-800 text-indigo-900 dark:text-indigo-200'><strong>Analogy:</strong> Think of a framed picture on a wall. The <em>Padding</em> is the white matting inside the frame around the photo. The <em>Margin</em> is the empty wall space between this picture frame and the next one.</div>"
+            },
+            {
+                q: "Illustrate the difference between static and relative positioning in CSS.",
+                a: "<ul class='list-disc pl-5 space-y-2'><li><strong>Static Positioning (Default):</strong><br>Elements appear in the normal document flow exactly where they are written in the HTML. They ignore <code>top</code>, <code>bottom</code>, <code>left</code>, <code>right</code>, and <code>z-index</code> properties.</li><li><strong>Relative Positioning:</strong><br>The element remains in the normal document flow (it occupies its original space), but it can be shifted relative to its original location using offset properties. Other elements are not affected by this shift.<br><em>Example:</em> <code>position: relative; top: 10px;</code> moves the box down 10px from where it would normally be.</li></ul>"
+            },
+            {
+                q: "Write CSS code using the :hover pseudo-class to change a link’s color from blue to green when the mouse moves over it.",
+                a: "<p class='mb-2'>The <code>:hover</code> pseudo-class targets an element only when the user's mouse pointer is hovering over it.</p><pre class='bg-slate-900 dark:bg-[#01121e] text-slate-300 p-3 rounded text-xs font-mono border border-slate-800 dark:border-slate-700'>/* Default state */\na {\n    color: blue;\n    text-decoration: none;\n    transition: color 0.3s; /* Optional: Makes the change smooth */\n}\n\n/* Hover state */\na:hover {\n    color: green;\n}</pre>"
+            },
+            {
+                q: "List and explain any four display property values in CSS.",
+                a: "1. <strong>block:</strong> The element takes up the full width available and starts on a new line (e.g., <code>&lt;div&gt;</code>, <code>&lt;p&gt;</code>).<br><br>2. <strong>inline:</strong> The element takes up only as much width as necessary and does not start on a new line (e.g., <code>&lt;span&gt;</code>, <code>&lt;a&gt;</code>). Height and width properties do not work.<br><br>3. <strong>inline-block:</strong> Flows like an inline element (sits next to others) but allows you to set explicit width and height like a block element.<br><br>4. <strong>none:</strong> Completely removes the element from the document flow. It is not visible and takes up no space."
+            },
+            {
+                q: "Explain the CSS Box Model briefly with a diagram description.",
+                a: "<p>The CSS Box Model allows us to define the space around HTML elements. It consists of four layers (from inside out):</p><ol class='list-decimal pl-5 space-y-1 mt-2'><li><strong>Content:</strong> The actual image, text, or media.</li><li><strong>Padding:</strong> Clears an area around the content (transparent).</li><li><strong>Border:</strong> A border that goes around the padding and content.</li><li><strong>Margin:</strong> Clears an area outside the border (transparent).</li></ol><p class='mt-2 text-xs text-slate-500 dark:text-slate-400'><em>Diagram Representation: Content is the core, wrapped by Padding, then Border, then Margin on the outside.</em></p>"
+            },
+            {
+                q: "Compare the five CSS position values (static, relative, absolute, fixed, sticky).",
+                a: "<ul class='list-disc pl-5 text-xs space-y-1'><li><strong>Static:</strong> Default behavior. Normal flow. No offsets.</li><li><strong>Relative:</strong> Normal flow, but can be offset from its original spot.</li><li><strong>Absolute:</strong> Removed from flow. Positioned relative to the nearest positioned ancestor.</li><li><strong>Fixed:</strong> Removed from flow. Positioned relative to the browser viewport (stays when scrolling).</li><li><strong>Sticky:</strong> Acts like <code>relative</code> until a scroll threshold is met, then acts like <code>fixed</code>.</li></ul>"
+            },
+            {
+                q: "Write CSS code to apply a background image to a webpage, ensuring the image does not repeat and covers the entire screen.",
+                a: "<pre class='bg-slate-900 dark:bg-[#01121e] text-slate-300 p-3 rounded text-xs font-mono border border-slate-800 dark:border-slate-700'>body {\n    /* 1. Set the image source */\n    background-image: url('background.jpg');\n    \n    /* 2. Prevent tiling/repeating */\n    background-repeat: no-repeat;\n    \n    /* 3. Scale image to cover the entire container */\n    background-size: cover;\n    \n    /* 4. Center the image */\n    background-position: center;\n    \n    /* 5. Fix it so it doesn't scroll (optional) */\n    background-attachment: fixed;\n}</pre>"
+            },
+            {
+                q: "Differentiate between pseudo-classes and pseudo-elements. Give examples.",
+                a: "<p><strong>Pseudo-classes:</strong> Define a special <em>state</em> of an element.<br><em>Syntax:</em> <code>selector:pseudo-class</code><br><em>Examples:</em> <code>:hover</code> (mouse over), <code>:active</code> (clicked), <code>:nth-child()</code> (specific order).</p><p class='mt-2'><strong>Pseudo-elements:</strong> Style specific <em>parts</em> of an element.<br><em>Syntax:</em> <code>selector::pseudo-element</code><br><em>Examples:</em> <code>::first-line</code> (first line of text), <code>::before</code> (inserts content before), <code>::placeholder</code> (input text hint).</p>"
+            },
+            {
+                q: "Develop a navigation bar in CSS with hover effects using transitions. Provide the complete code.",
+                a: "<pre class='bg-slate-900 dark:bg-[#01121e] text-slate-300 p-3 rounded text-xs font-mono border border-slate-800 dark:border-slate-700'>/* HTML: <nav><a>Link</a></nav> */\n\nnav {\n    background: #333;\n    display: flex;\n}\n\na {\n    color: white;\n    padding: 14px 20px;\n    text-decoration: none;\n    /* Smooth transition for background */\n    transition: background-color 0.3s ease;\n}\n\n/* Hover Effect */\na:hover {\n    background-color: #575757;\n    color: #ffcc00;\n}</pre>"
+            }
+        ];
+
+        const longQuestions = [
+            {
+                q: "Explain the different types of CSS (inline, internal, external) with examples. Which one is most suitable for large projects and why?",
+                a: "<p><strong>1. Inline CSS:</strong><br>Inline CSS allows you to apply a unique style to a single HTML element. It is defined using the <code>style</code> attribute within the HTML tag.<br><em>Example:</em> <code>&lt;h1 style='color:blue;'&gt;Heading&lt;/h1&gt;</code><br><em>Disadvantage:</em> It creates 'spaghetti code', is impossible to maintain for large sites, and overrides other styles.</p><p class='mt-2'><strong>2. Internal CSS:</strong><br>Internal CSS is used to define a style for a single HTML page. It is defined in the <code>&lt;head&gt;</code> section of an HTML page, within a <code>&lt;style&gt;</code> element.<br><em>Example:</em><br><code>&lt;style&gt; body { background-color: linen; } &lt;/style&gt;</code><br><em>Usage:</em> Useful when a single page has a unique layout.</p><p class='mt-2'><strong>3. External CSS:</strong><br>With an external style sheet, you can change the look of an entire website by changing just one file. Each page must include a reference to the external style sheet file inside the <code>&lt;link&gt;</code> element.<br><em>Example:</em> <code>&lt;link rel='stylesheet' href='mystyle.css'&gt;</code></p><p class='mt-4 border-t dark:border-slate-700 pt-2'><strong>Conclusion: Which is best for large projects?</strong><br><strong>External CSS</strong> is the industry standard for large projects. <br><strong>Reason 1 (Maintainability):</strong> You can control the design of thousands of pages from a single text file. <br><strong>Reason 2 (Performance):</strong> The browser caches the external stylesheet after the first load, meaning subsequent pages load much faster since they don't need to download the CSS again. <br><strong>Reason 3 (Separation of Concerns):</strong> It keeps the HTML structure clean and separate from the visual design logic.</p>"
+            },
+            {
+                q: "Describe the CSS Box Model with a neat diagram description. How do margin, border, padding, and content differ in their roles?",
+                a: "<p>The CSS Box Model is a container that wraps around every HTML element. It determines how elements are sized and how they interact with each other on the page. It consists of four distinct layers:</p><br><strong>1. Content (The Core):</strong><br>The innermost part of the box, containing text, images, or video. The dimensions are defined by the <code>width</code> and <code>height</code> properties.</p><p class='mt-2'><strong>2. Padding (The Cushion):</strong><br>This is the transparent area immediately around the content. It serves as 'breathing room' between the content and the border. Crucially, the background color of the element extends into the padding area.</p><p class='mt-2'><strong>3. Border (The Boundary):</strong><br>A line that wraps around the padding (and content). You can style its thickness, color, and type (solid, dashed, etc.). It separates the internal element from the external layout.</p><p class='mt-2'><strong>4. Margin (The Spacer):</strong><br>The outermost layer. It is a transparent space outside the border. It creates separation between the element and its neighbors. Margins can collapse vertically (overlap) in certain situations.</p><br><div class='bg-slate-100 dark:bg-[#01121e] p-4 rounded border border-slate-300 dark:border-slate-700'><strong>Diagram Description:</strong><br>Imagine a nested set of boxes. <br>[ [ [ CONTENT ] PADDING ] BORDER ] MARGIN <br>The Content is the center. Padding surrounds it. Border surrounds the Padding. Margin surrounds the Border.</div><br><strong>Total Element Width Calculation:</strong><br>Total Width = width + left padding + right padding + left border + right border + left margin + right margin."
+            },
+            {
+                q: "Differentiate between static, relative, fixed, absolute, and sticky positioning with examples.",
+                a: "<p>The <code>position</code> property specifies the type of positioning method used for an element.</p><table class='w-full text-xs border-collapse border border-slate-300 dark:border-slate-700 mt-4 mb-4'><thead><tr class='bg-slate-100 dark:bg-slate-800'><th class='border dark:border-slate-700 p-2'>Type</th><th class='border dark:border-slate-700 p-2'>Flow</th><th class='border dark:border-slate-700 p-2'>Positioned Relative To</th><th class='border dark:border-slate-700 p-2'>Use Case</th></tr></thead><tbody><tr><td class='border dark:border-slate-700 p-2 font-bold'>Static</td><td class='border dark:border-slate-700 p-2'>Normal</td><td class='border dark:border-slate-700 p-2'>None (Default)</td><td class='border dark:border-slate-700 p-2'>Standard paragraphs, headers.</td></tr><tr><td class='border dark:border-slate-700 p-2 font-bold'>Relative</td><td class='border dark:border-slate-700 p-2'>Normal</td><td class='border dark:border-slate-700 p-2'>Its own original position</td><td class='border dark:border-slate-700 p-2'>Nudging an icon slightly; creating a reference point for absolute children.</td></tr><tr><td class='border dark:border-slate-700 p-2 font-bold'>Absolute</td><td class='border dark:border-slate-700 p-2'>Removed</td><td class='border dark:border-slate-700 p-2'>Nearest positioned ancestor</td><td class='border dark:border-slate-700 p-2'>Overlays, badges on icons, dropdown menus.</td></tr><tr><td class='border dark:border-slate-700 p-2 font-bold'>Fixed</td><td class='border dark:border-slate-700 p-2'>Removed</td><td class='border dark:border-slate-700 p-2'>Browser Viewport</td><td class='border dark:border-slate-700 p-2'>Navigation bars that stay at the top, 'Back to Top' buttons.</td></tr><tr><td class='border dark:border-slate-700 p-2 font-bold'>Sticky</td><td class='border dark:border-slate-700 p-2'>Normal/Fixed</td><td class='border dark:border-slate-700 p-2'>Scroll position</td><td class='border dark:border-slate-700 p-2'>Table headers that stay visible while scrolling table data.</td></tr></tbody></table><p><strong>Example of behavior:</strong> An element with <code>position: absolute</code> will float over other elements and ignore the normal page layout, whereas <code>position: relative</code> keeps its space in the layout but visually shifts.</p>"
+            },
+            {
+                q: "Illustrate the various display properties (block, inline, inline-block, none, flex, grid). Explain how they affect placement.",
+                a: "<strong>1. display: block;</strong><br>Elements take up the full available width (100% of parent). They always start on a new line. <br><em>Elements:</em> <code>div, p, h1, section</code>.<br><br><strong>2. display: inline;</strong><br>Elements only take up as much width as necessary. They do NOT start on a new line. Height/Width properties are ignored.<br><em>Elements:</em> <code>span, a, strong</code>.<br><br><strong>3. display: inline-block;</strong><br>A hybrid. It sits on the same line as text (like inline), but respects width, height, padding, and margins (like block). Perfect for grids of cards or navigation links.<br><br><strong>4. display: none;</strong><br>The element is completely removed from the document. It takes up zero space and is invisible. (Different from <code>visibility: hidden</code> which hides the element but keeps the empty space).<br><br><strong>5. display: flex;</strong><br>Enables Flexbox Layout (1-Dimensional). Excellent for aligning items in a row or column, distributing space, and centering content vertically/horizontally.<br><br><strong>6. display: grid;</strong><br>Enables Grid Layout (2-Dimensional). Allows you to define explicit rows and columns, creating complex magazine-style layouts easily."
+            },
+            {
+                q: "Explain pseudo-classes and pseudo-elements in CSS with examples. How do they improve webpage styling?",
+                a: "<p>These selectors allow us to style elements based on interaction or specific structural parts without adding extra classes in HTML.</p><br><strong>Pseudo-classes (The ':' Syntax):</strong><br>Used to define a special state of an element.<br>1. <strong>:hover</strong> - Applies style when mouse is over the element. (UX feedback)<br>2. <strong>:focus</strong> - Applies when an input is selected. (Accessibility)<br>3. <strong>:nth-child(even)</strong> - Styles every second element. (Data tables)<br><em>Example:</em> <code>button:hover { background: red; }</code><br><br><strong>Pseudo-elements (The '::' Syntax):</strong><br>Used to style specified parts of an element.<br>1. <strong>::before / ::after</strong> - Inserts virtual content. Great for icons or decorative shapes.<br>2. <strong>::first-letter</strong> - Styles the first letter like a drop-cap.<br>3. <strong>::selection</strong> - Changes the color of text when a user highlights it.<br><em>Example:</em> <code>p::first-line { font-weight: bold; }</code><br><br><strong>Importance:</strong> They significantly reduce HTML bloat. Instead of adding a <code>&lt;div class='arrow'&gt;</code> inside a button, you can just use CSS <code>::after</code> to draw the arrow. This keeps code cleaner and more semantic."
+            },
+            {
+                q: "Examine the importance of transitions and transforms in CSS. Give examples of where they can be applied effectively.",
+                a: "<p>Modern web design relies on motion to guide users. Transforms and Transitions are the tools that make this possible efficiently.</p><br><strong>CSS Transforms (Shape & Position):</strong><br>Transforms allow you to modify the coordinate space of the CSS visual formatting model. You can Translate (move), Rotate, Scale (resize), and Skew elements.<br><em>Crucial Benefit:</em> Transforms use the GPU (Hardware Acceleration), meaning they are extremely smooth and don't cause the browser to recalculate the entire page layout (Reflow).<br><br><strong>CSS Transitions (Time & Smoothing):</strong><br>Transitions allow you to change property values smoothly, over a given duration, rather than instantly. You define <em>what</em> to animate, <em>how long</em> it takes, and the <em>speed curve</em> (ease-in, linear).<br><br><strong>Effective Applications:</strong><br>1. <strong>Micro-interactions:</strong> Buttons scaling down slightly when clicked (`transform: scale(0.95)`).<br>2. <strong>Navigation:</strong> Mobile menus sliding in from the side (`transform: translateX(0)`).<br>3. <strong>Galleries:</strong> Images rotating or zooming slightly on hover.<br>4. <strong>Loading Spinners:</strong> Using infinite rotation transforms."
+            },
+            {
+                q: "Write code to illustrate the difference between relative, fixed, and absolute positioning in CSS.",
+                a: "<pre class='bg-slate-900 dark:bg-[#01121e] text-slate-300 p-3 rounded text-xs font-mono border border-slate-800 dark:border-slate-700'>/* 1. RELATIVE */\n.box-relative {\n    position: relative;\n    top: 20px; \n    left: 20px;\n    /* RESULT: The box moves 20px down/right, \n       BUT its original space is preserved (gap left behind). */\n}\n\n/* 2. ABSOLUTE */\n.parent {\n    position: relative; /* Acts as the anchor */\n}\n.box-absolute {\n    position: absolute;\n    top: 0;\n    right: 0;\n    /* RESULT: The box is removed from flow and sits \n       exactly at the top-right corner of .parent. \n       Text under it will be covered. */\n}\n\n/* 3. FIXED */\n.navbar-fixed {\n    position: fixed;\n    top: 0;\n    width: 100%;\n    /* RESULT: The navbar stays stuck to the top \n       of the browser window even when scrolling. */\n}</pre>"
+            },
+            {
+                q: "Develop a small program to show the effect of display: block, inline, and inline-block using div and span tags.",
+                a: "<pre class='bg-slate-900 dark:bg-[#01121e] text-slate-300 p-3 rounded text-xs font-mono border border-slate-800 dark:border-slate-700'>&lt;!DOCTYPE html&gt;\n&lt;html&gt;\n&lt;head&gt;\n&lt;style&gt;\n  /* BLOCK: Full width, new line */\n  .block-box {\n    display: block;\n    background: red;\n    color: white;\n    padding: 10px;\n    margin-bottom: 10px;\n  }\n\n  /* INLINE: Width of content, no height control */\n  .inline-box {\n    display: inline;\n    background: blue;\n    color: white;\n    padding: 10px;\n    /* Width/Height ignored here */\n  }\n\n  /* INLINE-BLOCK: Neighbors allowed, height control worked */\n  .inline-block-box {\n    display: inline-block;\n    background: green;\n    color: white;\n    padding: 10px;\n    width: 150px; /* This works! */\n  }\n&lt;/style&gt;\n&lt;/head&gt;\n&lt;body&gt;\n\n  &lt;div class='block-box'&gt;I am Block (Div)&lt;/div&gt;\n  &lt;div class='block-box'&gt;I am Block 2&lt;/div&gt;\n\n  &lt;span class='inline-box'&gt;I am Inline (Span)&lt;/span&gt;\n  &lt;span class='inline-box'&gt;Me too&lt;/span&gt;\n  \n  &lt;br&gt;&lt;br&gt;\n\n  &lt;div class='inline-block-box'&gt;Inline-Block 1&lt;/div&gt;\n  &lt;div class='inline-block-box'&gt;Inline-Block 2&lt;/div&gt;\n\n&lt;/body&gt;\n&lt;/html&gt;</pre>"
+            },
+            {
+                q: "Write code to demonstrate the use of pseudo-classes (:hover, :active) on links.",
+                a: "<p>It is critical to follow the <strong>LVHA</strong> order (Link, Visited, Hover, Active) for styles to apply correctly.</p><pre class='bg-slate-900 dark:bg-[#01121e] text-slate-300 p-3 rounded text-xs font-mono border border-slate-800 dark:border-slate-700'>/* 1. Unvisited Link */\na:link {\n    color: blue;\n    text-decoration: none;\n}\n\n/* 2. Visited Link (Already clicked) */\na:visited {\n    color: purple;\n}\n\n/* 3. Hover (Mouse over) */\na:hover {\n    color: red;\n    text-decoration: underline;\n    font-weight: bold;\n    cursor: pointer;\n}\n\n/* 4. Active (The moment it is clicked) */\na:active {\n    color: orange;\n    transform: scale(0.9); /* Click press effect */\n}</pre>"
+            }
+        ];
+
+        // --- App State ---
+        let currentModuleIndex = 0;
+
+        // --- Core Functions ---
+
+        function init() {
+            renderSidebar();
+            loadModule(0);
+        }
+
+        function renderSidebar() {
+            const sidebar = document.getElementById('sidebar-nav');
+            sidebar.innerHTML = modules.map((mod, index) => `
+                <button onclick="handleNavClick(${index})" 
+                        id="nav-item-${index}"
+                        class="w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md transition-colors mb-1 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-night-card hover:text-slate-900 dark:hover:text-white text-left">
+                    <div class="w-5 h-5 rounded-full border flex items-center justify-center text-[10px] shrink-0 ${index === 0 ? 'border-indigo-600 dark:border-night-accent text-indigo-600 dark:text-night-accent bg-indigo-50 dark:bg-indigo-900/20' : 'border-slate-300 dark:border-slate-600 text-slate-400'}">
+                        ${index + 1}
+                    </div>
+                    <span class="truncate">${mod.title}</span>
+                </button>
+            `).join('');
+        }
+
+        function loadModule(index) {
+            if (index < 0 || index >= modules.length) return;
+            
+            currentModuleIndex = index;
+            const module = modules[index];
+            const main = document.getElementById('main-content');
+            
+            // Update Sidebar UI
+            document.querySelectorAll('#sidebar-nav button').forEach((btn, i) => {
+                const circle = btn.querySelector('div');
+                if (i === index) {
+                    btn.classList.add('bg-indigo-50', 'dark:bg-indigo-900/20', 'text-indigo-700', 'dark:text-night-accent');
+                    circle.classList.remove('border-slate-300', 'dark:border-slate-600', 'text-slate-400');
+                    circle.classList.add('border-indigo-600', 'dark:border-night-accent', 'text-indigo-600', 'dark:text-night-accent', 'bg-white', 'dark:bg-transparent');
+                } else {
+                    btn.classList.remove('bg-indigo-50', 'dark:bg-indigo-900/20', 'text-indigo-700', 'dark:text-night-accent');
+                    circle.classList.add('border-slate-300', 'dark:border-slate-600', 'text-slate-400');
+                    circle.classList.remove('border-indigo-600', 'dark:border-night-accent', 'text-indigo-600', 'dark:text-night-accent', 'bg-white', 'dark:bg-transparent');
+                }
+            });
+
+            // Render Content
+            if (module.render) {
+                main.innerHTML = module.render();
+            } else {
+                main.innerHTML = module.content;
+            }
+            
+            main.scrollTop = 0;
+
+            // Update Footer
+            const indicator = document.getElementById('current-slide-indicator');
+            if (indicator) {
+                indicator.textContent = module.title;
+            }
+            document.getElementById('prev-btn').disabled = index === 0;
+            
+            const nextBtn = document.getElementById('next-btn');
+            if (index === modules.length - 1) {
+                nextBtn.innerHTML = `Finish <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>`;
+            } else {
+                nextBtn.innerHTML = `
+                    <span class="hidden sm:inline">Next Lesson</span>
+                    <span class="sm:hidden">Next</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>`;
+            }
+
+            // Update Progress Bar
+            const progress = ((index + 1) / modules.length) * 100;
+            document.getElementById('progress-bar').style.width = `${progress}%`;
+            document.getElementById('progress-text').textContent = `${Math.round(progress)}%`;
+        }
+
+        function navigate(dir) {
+            loadModule(currentModuleIndex + dir);
+        }
+
+        // --- Interactive Demo Logic ---
+
+        // 1. Box Model
+        function initBoxModelDemo() {
+            const paddingSlider = document.getElementById('padding-slider');
+            const borderSlider = document.getElementById('border-slider');
+            const marginSlider = document.getElementById('margin-slider');
+            
+            function updateBox() {
+                if(!paddingSlider) return; // Safety check
+                const p = paddingSlider.value;
+                const b = borderSlider.value;
+                const m = marginSlider.value;
+
+                const demoPadding = document.getElementById('demo-padding');
+                const demoBorder = document.getElementById('demo-border');
+                const demoMargin = document.getElementById('demo-margin');
+
+                if(demoPadding) demoPadding.style.padding = `${p}px`;
+                if(demoBorder) demoBorder.style.borderWidth = `${b}px`;
+                if(demoMargin) demoMargin.style.margin = `${m}px`;
+            }
+
+            if(paddingSlider) {
+                paddingSlider.addEventListener('input', updateBox);
+                borderSlider.addEventListener('input', updateBox);
+                marginSlider.addEventListener('input', updateBox);
+                updateBox();
+            }
+        }
+
+        // 2. Positioning
+        function initPositionDemo() {
+            updatePos('static');
+        }
+
+        function updatePos(type) {
+            const box = document.getElementById('pos-box');
+            if(!box) return;
+
+            const details = document.getElementById('pos-details');
+            const btns = document.querySelectorAll('.pos-btn');
+            
+            btns.forEach(btn => {
+                if(btn.dataset.val === type) {
+                    btn.classList.remove('bg-white', 'dark:bg-night-card', 'text-slate-700', 'dark:text-slate-300', 'border-slate-200', 'dark:border-night-border');
+                    btn.classList.add('bg-indigo-50', 'dark:bg-night-card', 'border-indigo-200', 'dark:border-night-accent', 'text-indigo-700', 'dark:text-night-accent');
+                } else {
+                    btn.classList.add('bg-white', 'dark:bg-night-card', 'text-slate-700', 'dark:text-slate-300', 'border-slate-200', 'dark:border-night-border');
+                    btn.classList.remove('bg-indigo-50', 'dark:bg-night-card', 'border-indigo-200', 'dark:border-night-accent', 'text-indigo-700', 'dark:text-night-accent');
+                }
+            });
+
+            box.style.position = type;
+            box.style.top = '';
+            box.style.left = '';
+            box.style.right = '';
+            box.style.bottom = '';
+            box.style.transform = '';
+
+            let detailText = "";
+
+            if (type === 'relative') {
+                box.style.top = '20px';
+                box.style.left = '20px';
+                detailText = "top: 20px, left: 20px";
+            } else if (type === 'absolute') {
+                box.style.top = '10px';
+                box.style.right = '10px';
+                detailText = "top: 10px, right: 10px";
+            } else if (type === 'fixed') {
+                box.style.bottom = '20px';
+                box.style.right = '20px';
+                detailText = "bottom: 20px, right: 20px";
+            } else if (type === 'sticky') {
+                box.style.top = '0';
+                detailText = "top: 0 (Scroll parent to see stick)";
+            } else {
+                detailText = "Normal Flow";
+            }
+            details.textContent = detailText;
+        }
+
+        // 3. Display
+        function initDisplayDemo() {
+            setDisplay('block');
+        }
+
+        function setDisplay(type) {
+            const container = document.getElementById('display-container');
+            if(!container) return;
+
+            const items = container.querySelectorAll('.demo-item');
+            const desc = document.getElementById('display-desc');
+            const btns = document.querySelectorAll('.disp-btn');
+
+            btns.forEach(b => {
+                if(b.innerText.toLowerCase() === type) {
+                    b.classList.remove('bg-white', 'dark:bg-night-card', 'text-slate-700', 'dark:text-slate-300');
+                    b.classList.add('bg-slate-800', 'dark:bg-slate-700', 'text-white', 'shadow-md', 'ring-2', 'ring-slate-800', 'dark:ring-slate-500', 'ring-offset-2', 'dark:ring-offset-night-bg');
+                } else {
+                    b.classList.add('bg-white', 'dark:bg-night-card', 'text-slate-700', 'dark:text-slate-300');
+                    b.classList.remove('bg-slate-800', 'dark:bg-slate-700', 'text-white', 'shadow-md', 'ring-2', 'ring-slate-800', 'dark:ring-slate-500', 'ring-offset-2', 'dark:ring-offset-night-bg');
+                }
+            });
+
+            container.style.display = 'block'; 
+            container.style.gridTemplateColumns = '';
+            items.forEach(item => {
+                item.style.display = 'block';
+                item.style.width = '';
+            });
+
+            let text = "";
+            if (type === 'block') {
+                text = '<strong>display: block;</strong> Full width, new line.';
+            } else if (type === 'inline') {
+                text = '<strong>display: inline;</strong> Width of content, same line. Width/height ignored.';
+                items.forEach(item => item.style.display = 'inline');
+            } else if (type === 'inline-block') {
+                text = '<strong>display: inline-block;</strong> Same line, but respects width/height.';
+                items.forEach(item => {
+                    item.style.display = 'inline-block';
+                    item.style.width = '100px';
+                });
+            } else if (type === 'flex') {
+                text = '<strong>display: flex;</strong> Flex container. Items stretch.';
+                container.style.display = 'flex';
+                items.forEach(item => item.style.width = '100px');
+            } else if (type === 'grid') {
+                text = '<strong>display: grid;</strong> Grid container. 3 Columns here.';
+                container.style.display = 'grid';
+                container.style.gridTemplateColumns = '1fr 1fr 1fr';
+            } else if (type === 'none') {
+                text = '<strong>display: none;</strong> Hidden from document flow.';
+                items.forEach(item => item.style.display = 'none');
+            }
+            desc.innerHTML = text;
+        }
+
+        // 4. Transforms
+        function initTransformDemo() {
+            // No setup needed specifically, inputs exist
+        }
+
+        function updateTransform() {
+            const rot = document.getElementById('rot-in')?.value || 0;
+            const scale = document.getElementById('scale-in')?.value || 1;
+            const tx = document.getElementById('tx-in')?.value || 0;
+            const skew = document.getElementById('skew-in')?.value || 0;
+            
+            const rotVal = document.getElementById('rot-val');
+            if(rotVal) rotVal.innerText = rot;
+            const scaleVal = document.getElementById('scale-val');
+            if(scaleVal) scaleVal.innerText = scale;
+            const txVal = document.getElementById('tx-val');
+            if(txVal) txVal.innerText = tx;
+            const skewVal = document.getElementById('skew-val');
+            if(skewVal) skewVal.innerText = skew;
+
+            const box = document.getElementById('transform-box');
+            if(box) box.style.transform = `rotate(${rot}deg) scale(${scale}) translateX(${tx}px) skew(${skew}deg)`;
+        }
+
+        // 5. Quiz Logic
+        function initQuizModule() {
+            loadRandomQuestions();
+            renderTheory();
+        }
+
+        function switchQuizTab(tab) {
+            const mcqSection = document.getElementById('section-mcq');
+            const theorySection = document.getElementById('section-theory');
+            const tabMcq = document.getElementById('tab-mcq');
+            const tabTheory = document.getElementById('tab-theory');
+
+            if (tab === 'mcq') {
+                mcqSection.classList.remove('hidden');
+                theorySection.classList.add('hidden');
+                tabMcq.classList.add('border-indigo-600', 'dark:border-night-accent', 'text-indigo-600', 'dark:text-night-accent');
+                tabMcq.classList.remove('border-transparent', 'text-slate-500');
+                tabTheory.classList.add('border-transparent', 'text-slate-500');
+                tabTheory.classList.remove('border-indigo-600', 'dark:border-night-accent', 'text-indigo-600', 'dark:text-night-accent');
+            } else {
+                mcqSection.classList.add('hidden');
+                theorySection.classList.remove('hidden');
+                tabTheory.classList.add('border-indigo-600', 'dark:border-night-accent', 'text-indigo-600', 'dark:text-night-accent');
+                tabTheory.classList.remove('border-transparent', 'text-slate-500');
+                tabMcq.classList.add('border-transparent', 'text-slate-500');
+                tabMcq.classList.remove('border-indigo-600', 'dark:border-night-accent', 'text-indigo-600', 'dark:text-night-accent');
+            }
+        }
+
+        function loadRandomQuestions() {
+            const container = document.getElementById('quiz-container');
+            if (!container) return;
+
+            // Shuffle array
+            const shuffled = [...mcqPool].sort(() => 0.5 - Math.random());
+            const selected = shuffled.slice(0, 5);
+
+            container.innerHTML = selected.map((q, i) => `
+                <div class="quiz-item border border-slate-100 dark:border-slate-700 rounded-lg p-4 bg-slate-50/50 dark:bg-[#01121e]">
+                    <p class="font-bold text-slate-800 dark:text-slate-100 mb-3"><span class="text-indigo-500 dark:text-night-accent mr-2">Q${i+1}.</span>${q.q}</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                        ${q.options.map((opt, idx) => `
+                            <button onclick="checkAnswer(this, ${q.correct === idx}, '${q.explain.replace(/'/g, "\\'")}')" 
+                                    class="text-left px-4 py-3 rounded bg-white dark:bg-night-card border border-slate-200 dark:border-night-border hover:bg-slate-50 dark:hover:bg-slate-800 hover:border-indigo-200 dark:hover:border-night-accent transition-all text-sm font-medium dark:text-slate-300">
+                                ${opt}
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div class="mt-3 text-sm hidden feedback-box"></div>
+                </div>
+            `).join('');
+        }
+
+        function checkAnswer(btn, isCorrect, explain) {
+            const parent = btn.closest('.quiz-item'); // The question container
+            const feedback = parent.querySelector('.feedback-box');
+            const allBtns = parent.querySelectorAll('button');
+
+            // Disable all buttons in this question
+            allBtns.forEach(b => b.disabled = true);
+
+            // Highlight selected button
+            if (isCorrect) {
+                btn.classList.remove('bg-white', 'dark:bg-night-card', 'border-slate-200', 'dark:border-night-border');
+                btn.classList.add('bg-green-100', 'dark:bg-green-900/40', 'border-green-500', 'text-green-800', 'dark:text-green-200');
+                feedback.innerHTML = `<span class="font-bold text-green-600 dark:text-green-400">Correct!</span> ${explain}`;
+                feedback.classList.add('bg-green-50', 'dark:bg-green-900/20', 'p-3', 'rounded', 'border', 'border-green-100', 'dark:border-green-800', 'text-green-800', 'dark:text-green-200');
+            } else {
+                btn.classList.remove('bg-white', 'dark:bg-night-card', 'border-slate-200', 'dark:border-night-border');
+                btn.classList.add('bg-red-100', 'dark:bg-red-900/40', 'border-red-500', 'text-red-800', 'dark:text-red-200');
+                feedback.innerHTML = `<span class="font-bold text-red-600 dark:text-red-400">Incorrect.</span> ${explain}`;
+                feedback.classList.add('bg-red-50', 'dark:bg-red-900/20', 'p-3', 'rounded', 'border', 'border-red-100', 'dark:border-red-800', 'text-red-800', 'dark:text-red-200');
+            }
+            feedback.classList.remove('hidden');
+        }
+
+        function renderTheory() {
+            const shortContainer = document.getElementById('theory-short-container');
+            const longContainer = document.getElementById('theory-long-container');
+
+            if (shortContainer) {
+                shortContainer.innerHTML = shortQuestions.map((item, i) => `
+                    <div class="bg-white dark:bg-night-card p-4 rounded-lg border border-slate-200 dark:border-night-border shadow-sm hover:shadow-md transition-shadow">
+                        <h3 class="font-bold text-slate-800 dark:text-white text-sm mb-2 flex gap-2">
+                            <span class="bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300 px-2 py-0.5 rounded text-xs shrink-0">Q${i+1}</span>
+                            ${item.q}
+                        </h3>
+                        <div class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed pl-9">${item.a}</div>
+                    </div>
+                `).join('');
+            }
+
+            if (longContainer) {
+                longContainer.innerHTML = longQuestions.map((item, i) => `
+                    <div class="bg-white dark:bg-night-card p-6 rounded-xl border border-slate-200 dark:border-night-border shadow-sm hover:shadow-md transition-shadow">
+                        <h3 class="font-bold text-slate-900 dark:text-white text-lg mb-4 flex gap-3 items-start">
+                            <span class="bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300 px-2 py-1 rounded text-xs mt-1 shrink-0">Q${i+1}</span>
+                            ${item.q}
+                        </h3>
+                        <div class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed space-y-2 pl-10">${item.a}</div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // Initialize App
+        init();
+
+    </script>
+</body>
+</html>
